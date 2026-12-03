@@ -24,36 +24,36 @@ public class PedidoService implements IPedidoService{
         pedidos.put(pedido.getNumero(), pedido);
     }
 
-    public synchronized void realizarPedido(String numeroPedido){
+    public void realizarPedido(String numeroPedido){
         if(pedidos.get(numeroPedido).getStatus() != SituacaoPedido.PEDIDO_REALIZADO || pedidos.get(numeroPedido).getStatus() == SituacaoPedido.PEDIDO_CANCELADO)
             return;
         publisher.publicarEvento(pedidoEventoService.alterarEvento(pedidos.get(numeroPedido)));
     }
 
-    public synchronized void prepararPedido(String numeroPedido){
+    public void prepararPedido(String numeroPedido){
         if(pedidos.get(numeroPedido).getStatus() != SituacaoPedido.PEDIDO_REALIZADO || pedidos.get(numeroPedido).getStatus() == SituacaoPedido.PEDIDO_CANCELADO)
             return;
         pedidos.get(numeroPedido).setStatus(SituacaoPedido.PEDIDO_EM_PREPARACAO);
         publisher.publicarEvento(pedidoEventoService.alterarEvento(pedidos.get(numeroPedido)));
     }
-    public synchronized void retirarPedido(String numeroPedido){
+    public void retirarPedido(String numeroPedido){
         if(pedidos.get(numeroPedido).getStatus() != SituacaoPedido.PEDIDO_EM_PREPARACAO || pedidos.get(numeroPedido).getStatus() == SituacaoPedido.PEDIDO_CANCELADO)
             return;
         pedidos.get(numeroPedido).setStatus(SituacaoPedido.PEDIDO_PRONTO_RETIRADA);
         publisher.publicarEvento(pedidoEventoService.alterarEvento(pedidos.get(numeroPedido)));
     }
-    public synchronized void entregarPedido(String numeroPedido){
+    public void entregarPedido(String numeroPedido){
         if(pedidos.get(numeroPedido).getStatus() != SituacaoPedido.PEDIDO_PRONTO_RETIRADA || pedidos.get(numeroPedido).getStatus() == SituacaoPedido.PEDIDO_CANCELADO)
             return;
         pedidos.get(numeroPedido).setStatus(SituacaoPedido.PEDIDO_SAIU_PARA_ENTREGA);
         publisher.publicarEvento(pedidoEventoService.alterarEvento(pedidos.get(numeroPedido)));
     }
-    public synchronized void concluirPedido(String numeroPedido){
+    public void concluirPedido(String numeroPedido){
         if(pedidos.get(numeroPedido).getStatus() != SituacaoPedido.PEDIDO_SAIU_PARA_ENTREGA || pedidos.get(numeroPedido).getStatus() == SituacaoPedido.PEDIDO_CANCELADO)
             return;
         finalizarPedido(pedidos.get(numeroPedido), SituacaoPedido.PEDIDO_ENTREGUE);
     }
-    public synchronized void cancelarPedido(String numeroPedido){
+    public void cancelarPedido(String numeroPedido){
         if(pedidos.get(numeroPedido).getStatus() != SituacaoPedido.PEDIDO_REALIZADO && pedidos.get(numeroPedido).getStatus() != SituacaoPedido.PEDIDO_EM_PREPARACAO)
             return;
         finalizarPedido(pedidos.get(numeroPedido), SituacaoPedido.PEDIDO_CANCELADO);
@@ -62,7 +62,7 @@ public class PedidoService implements IPedidoService{
     public void definirTotalPedidos(int total){
         this.totalPedidos = total;
     }
-    private synchronized void finalizarPedido(Pedido pedido, SituacaoPedido situacaoFinal) {
+    private void finalizarPedido(Pedido pedido, SituacaoPedido situacaoFinal) {
 
         Pedido pedidoAtual = pedidos.get(pedido.getNumero());
 
@@ -83,11 +83,11 @@ public class PedidoService implements IPedidoService{
 
         if (!publicacaoEncerrada && todosPedidosFinalizados()) {
             publicacaoEncerrada = true;
-            System.out.println("Todos os pedidos estão em seus estados finais");
+            System.out.println("\nTodos os pedidos estão em seus estados finais");
             publisher.encerrarPublicacao();
         }
     }
-    public synchronized boolean todosPedidosFinalizados() {
+    public boolean todosPedidosFinalizados() {
 
         if (pedidos.size() != totalPedidos || totalPedidos == 0) {
             return false;

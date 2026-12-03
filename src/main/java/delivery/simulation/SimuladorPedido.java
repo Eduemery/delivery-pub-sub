@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 public class SimuladorPedido {
-    private CountDownLatch latch = new CountDownLatch(3);
+    private CountDownLatch latch;
     private PedidoPublisher publisher;
     private PedidoEventoService pedidoEventoService;
     private PedidoService pedidoService;
@@ -23,10 +23,11 @@ public class SimuladorPedido {
     private Dados dadosPedido;
 
     public SimuladorPedido(){
+        this.latch = new CountDownLatch(3);
         this.publisher = new PedidoPublisher();
         this.pedidoEventoService = new PedidoEventoService();
         this.pedidoService = new PedidoService(this.publisher, this.pedidoEventoService);
-        this.inicializador = new Inicializador(publisher, pedidoEventoService, pedidoService);
+        this.inicializador = new Inicializador(pedidoService);
         this.restauranteSubscriber = new RestauranteSubscriber(latch, pedidoService);
         this.entregadorSubscriber = new EntregadorSubscriber(latch, pedidoService);
         this.clienteSubscriber = new ClienteSubscriber(latch, pedidoService);

@@ -11,8 +11,7 @@ public class Inicializador {
     private PedidoEventoService pedidoEventoService;
     private PedidoService pedidoService;
 
-    public Inicializador(IPublishers publisher, PedidoEventoService pedidoEventoService, PedidoService pedidoService){
-        this.pedidoEventoService = pedidoEventoService;
+    public Inicializador(PedidoService pedidoService){
         this.pedidoService = pedidoService;
     }
 

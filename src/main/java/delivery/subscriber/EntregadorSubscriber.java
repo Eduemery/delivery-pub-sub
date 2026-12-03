@@ -20,22 +20,16 @@ public class EntregadorSubscriber implements Subscriber<PedidoEvento> {
 
     @Override
     public void onSubscribe(Subscription subscription) {
-        subscription.request(Long.MAX_VALUE);
+        subscription.request(1000);
     }
 
     @Override
     public void onNext(PedidoEvento evento) {
         if(evento.getEvento() == TipoEvento.PREPARACAO_FINALIZADA){
-            System.out.println("Entregador recebeu: " + evento.getMensagemEvento() + " - " + evento.getHoraEvento());
+            System.out.println("\nEntregador recebeu: " + evento.getMensagemEvento() + " - " + evento.getHoraEvento());
             pedidoService.entregarPedido(evento.getNumeroPedido());
         }
         if(evento.getEvento() == TipoEvento.ENTREGA_EM_ANDAMENTO){
-            /*try {
-                Thread.sleep(7000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }*/
             pedidoService.concluirPedido(evento.getNumeroPedido());
         }
     }
@@ -48,7 +42,7 @@ public class EntregadorSubscriber implements Subscriber<PedidoEvento> {
 
     @Override
     public void onComplete() {
-        System.out.println("Comunicação encerrada com o entregador");
+        System.out.println("\nComunicação encerrada com o entregador");
         this.latch.countDown();
     }
 }
